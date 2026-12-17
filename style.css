@@ -110,7 +110,6 @@ body { color: var(--ink); }
   align-self: center;
   width: min(29rem, 43vw);
   margin: -1rem 0 0 var(--gutter);
-  pointer-events: none;
 }
 
 .eyebrow {
@@ -159,10 +158,22 @@ h1 em {
   align-items: center;
   gap: .8rem;
   margin: 2.4rem 0 0 .1rem;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--muted);
+  font: inherit;
   font-size: .62rem;
   line-height: 1.45;
   letter-spacing: .035em;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.interaction-hint:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: .35rem;
 }
 
 .hint-orbit {

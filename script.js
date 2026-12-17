@@ -34,12 +34,12 @@ scene.add(sculpture);
 
 const graphite = new THREE.MeshStandardMaterial({
   color: 0x171715,
-  roughness: 0.32,
+  roughness: 0.38,
   metalness: 0.12
 });
 const orange = new THREE.MeshStandardMaterial({
   color: 0xee5b35,
-  roughness: 0.27,
+  roughness: 0.34,
   metalness: 0.08
 });
 const dark = new THREE.MeshStandardMaterial({
@@ -48,28 +48,31 @@ const dark = new THREE.MeshStandardMaterial({
   metalness: 0.08
 });
 
-// Assemblage de primitives géométriques en orbite autour du volume central.
-const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.12, 1), graphite);
-core.position.set(0.25, 0.05, 0);
-sculpture.add(core);
+// Sphères de tailles et de tons variés, réparties en une constellation compacte.
+const sphereGeometry = new THREE.SphereGeometry(1, 24, 18);
+const spheres = [];
+const sphereCount = 56;
 
-const ring = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.075, 14, 96), orange);
-ring.position.set(0.25, 0.05, 0.1);
-ring.rotation.set(1.04, 0.18, -0.34);
-sculpture.add(ring);
+for (let index = 0; index < sphereCount; index += 1) {
+  const fraction = (index + 0.5) / sphereCount;
+  const y = 1 - 2 * fraction;
+  const ringRadius = Math.sqrt(1 - y * y);
+  const angle = index * Math.PI * (3 - Math.sqrt(5));
+  const variation = 0.88 + 0.12 * Math.sin(index * 1.71);
+  const home = new THREE.Vector3(
+    Math.cos(angle) * ringRadius * 1.45 * variation,
+    y * 1.72 * variation,
+    Math.sin(angle) * ringRadius * 0.9 * variation
+  );
+  const size = 0.15 + (0.5 + 0.5 * Math.sin(index * 2.37)) * 0.14;
+  const material = index % 9 === 3 ? orange : index % 4 === 0 ? dark : graphite;
+  const sphere = new THREE.Mesh(sphereGeometry, material);
 
-const satellite = new THREE.Mesh(new THREE.SphereGeometry(0.48, 32, 24), dark);
-satellite.position.set(-1.35, 1.08, 0.5);
-sculpture.add(satellite);
-
-const cube = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.72, 0.72), graphite);
-cube.position.set(1.32, -0.98, 0.12);
-cube.rotation.set(0.22, 0.38, 0.28);
-sculpture.add(cube);
-
-const accent = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), orange);
-accent.position.set(1.82, 0.83, -0.35);
-sculpture.add(accent);
+  sphere.position.copy(home);
+  sphere.scale.setScalar(size);
+  sculpture.add(sphere);
+  spheres.push({ sphere, home, scatter: home.clone() });
+}
 
 // Le pointeur pilote une inclinaison subtile, l'animation reste lente au repos.
 const pointer = new THREE.Vector2(0, 0);
@@ -78,6 +81,8 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 let width = 0;
 let height = 0;
 let baseY = 0;
+let dispersed = false;
+let returnAt = 0;
 
 function resize() {
   width = window.innerWidth;
@@ -102,24 +107,50 @@ function resetPointer() {
   target.set(0, 0);
 }
 
+// Chaque clic lance un éclatement, suivi automatiquement d'un retour à la forme initiale.
+function disperseSpheres() {
+  dispersed = true;
+  returnAt = performance.now() + 1600;
+
+  for (const item of spheres) {
+    const direction = new THREE.Vector3(
+      item.home.x,
+      item.home.y,
+      item.home.z
+    ).normalize().add(new THREE.Vector3(
+      (Math.random() * 2 - 1) * 0.45,
+      (Math.random() * 2 - 1) * 0.45,
+      (Math.random() * 2 - 1) * 0.45
+    )).normalize();
+    item.scatter.copy(item.home).addScaledVector(direction, 2.4 + Math.random() * 2);
+  }
+}
+
 window.addEventListener("resize", resize, { passive: true });
 window.addEventListener("pointermove", movePointer, { passive: true });
 window.addEventListener("pointerleave", resetPointer);
+document.querySelector(".experience").addEventListener("click", (event) => {
+  if (!event.target.closest("a")) disperseSpheres();
+});
 resize();
 status.hidden = true;
 
 const clock = new THREE.Clock();
 function animate() {
-  const elapsed = clock.getElapsedTime();
+  const delta = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.elapsedTime;
   const motion = reducedMotion.matches ? 0 : 1;
 
   pointer.lerp(target, 0.035);
   sculpture.rotation.y = elapsed * 0.12 * motion + pointer.x * 0.2;
   sculpture.rotation.x = Math.sin(elapsed * 0.22) * 0.045 * motion - pointer.y * 0.12;
   sculpture.position.y = baseY + Math.sin(elapsed * 0.5) * 0.08 * motion;
-  ring.rotation.z = -0.34 + elapsed * 0.08 * motion + pointer.x * 0.08;
-  core.rotation.y = elapsed * 0.09 * motion;
-  cube.rotation.x = 0.22 + elapsed * 0.1 * motion;
+
+  if (dispersed && performance.now() >= returnAt) dispersed = false;
+  const easing = 1 - Math.exp(-(dispersed ? 4.5 : 2.5) * delta);
+  for (const item of spheres) {
+    item.sphere.position.lerp(dispersed ? item.scatter : item.home, easing);
+  }
 
   renderer.render(scene, camera);
   window.requestAnimationFrame(animate);
