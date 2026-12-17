@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f2ec">
+    <meta name="description" content="Une étude en mouvement — sculpture géométrique interactive.">
+    <title>Formes en mouvement — Étude 01</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="script.js"></script>
+  </head>
+  <body>
+    <main class="experience">
+      <canvas class="scene" aria-hidden="true"></canvas>
+
+      <header class="topbar">
+        <a class="wordmark" href="#accueil" aria-label="Formes en mouvement, accueil">
+          <span class="wordmark-mark" aria-hidden="true"></span>
+          <span>Formes<br>en mouvement</span>
+        </a>
+        <p class="edition">Étude&nbsp; 01 <span>—</span> Volume</p>
+        <a class="about-link" href="#apropos">À propos <span aria-hidden="true">↗</span></a>
+      </header>
+
+      <section class="intro" id="accueil" aria-labelledby="title">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> Sculpture numérique · 2026</p>
+        <h1 id="title">L’équilibre<br>des <em>contraires.</em></h1>
+        <p class="intro-copy">Une exploration du poids, du vide et du mouvement. Les formes se cherchent, se frôlent, puis trouvent leur place.</p>
+        <div class="interaction-hint">
+          <span class="hint-orbit" aria-hidden="true"><span></span></span>
+          <span>Déplacez la souris ou le doigt<br>pour interagir</span>
+        </div>
+      </section>
+
+      <div class="scene-caption" aria-hidden="true">
+        <span>Composition&nbsp; 001</span>
+        <span class="caption-line"></span>
+        <span>∞ 01:24</span>
+      </div>
+
+      <footer class="footer" id="apropos">
+        <p>Un espace, quelques formes,<br>et tout ce qui peut arriver entre elles.</p>
+        <p class="footer-index">Interaction en temps réel <span>·</span> 2026</p>
+      </footer>
+      <p class="scene-status" role="status">Chargement de la sculpture…</p>
+      <noscript><p class="scene-status">Activez JavaScript pour découvrir la sculpture animée.</p></noscript>
+    </main>
+  </body>
+</html>
